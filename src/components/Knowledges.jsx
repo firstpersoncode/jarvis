@@ -1,5 +1,5 @@
-import { ArrowDropDown } from "@mui/icons-material";
-import { Badge, Box, Button, Popover, Stack, Typography } from "@mui/material";
+import { ArrowRight } from "@mui/icons-material";
+import { Box, Button, Chip, Popover, Stack, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
 import Uploader from "./Uploader";
 import useKnowledgeStore from "@/store/knowledge";
@@ -24,39 +24,62 @@ export default function Knowledges() {
     [chats, selectedChatId]
   );
 
+  const selectedKnowledges = useMemo(
+    () =>
+      knowledges.filter((k) => (selectedChat?.knowledges || []).includes(k.id)),
+    [knowledges, selectedChat?.knowledges]
+  );
+
   const handleClose = () => {
     if (inputFile) setInputFile(null);
     if (fileName) setFileName("");
     setAnchorEl(null);
   };
 
-  // console.log(selectedChat);
-
   return (
     <>
-      <Button
-        variant="outlined"
+      <Stack
         sx={{
-          textTransform: "none",
-          justifyContent: "space-between",
+          flexDirection: "row",
+          gap: 2,
+          mb: 2,
         }}
-        endIcon={<ArrowDropDown />}
-        onClick={(e) => setAnchorEl(e.currentTarget)}
       >
-        <Typography sx={{ fontSize: "12px", mr: 2 }}>Knowledges</Typography>
-        {selectedChat?.knowledges?.length ? (
-          <Badge
-            badgeContent={selectedChat.knowledges.length}
-            color="primary"
-            slotProps={{ badge: { sx: { fontSize: "10px" } } }}
-          />
-        ) : null}
-      </Button>
+        <Button
+          variant="outlined"
+          sx={{
+            textTransform: "none",
+            justifyContent: "space-between",
+          }}
+          endIcon={<ArrowRight />}
+          onClick={(e) => setAnchorEl(e.currentTarget)}
+        >
+          <Typography sx={{ fontSize: "12px", mr: 2 }}>Knowledges</Typography>
+        </Button>
+
+        <Box sx={{ overflowX: "auto", flex: 1, pb: 1.5 }}>
+          <Stack sx={{ flexDirection: "row", gap: 1 }}>
+            {selectedKnowledges.map((k) => (
+              <Chip
+                size="small"
+                sx={{ maxWidth: "200px" }}
+                key={k.id}
+                label={k.name}
+                onDelete={() => user?.id && setKnowledge(user.id, k.id)}
+              />
+            ))}
+          </Stack>
+        </Box>
+      </Stack>
 
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
         anchorOrigin={{
+          vertical: "top",
+          horizontal: "left",
+        }}
+        transformOrigin={{
           vertical: "bottom",
           horizontal: "left",
         }}

@@ -1,5 +1,6 @@
 import SideBar from "@/components/SideBar";
 import useChatStore from "@/store/chat";
+import useGlobalStore from "@/store/global";
 import useKnowledgeStore from "@/store/knowledge";
 import useSessionStore from "@/store/session";
 import { Box } from "@mui/material";
@@ -7,6 +8,8 @@ import { useEffect, useState } from "react";
 
 export default function Layout({ children }) {
   const [isReady, setIsReady] = useState(false);
+
+  const { initialTheme } = useGlobalStore();
   const { user, getSession, fetched: fetchedSession } = useSessionStore();
   const { getData: getChats, fetched: fetchedChats } = useChatStore();
   const { getData: getKnowledges, fetched: fetchedKnowledges } =
@@ -14,6 +17,7 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     setIsReady(true);
+    initialTheme();
   }, []);
 
   useEffect(() => {
@@ -53,14 +57,24 @@ export default function Layout({ children }) {
     <Box
       sx={{
         display: "flex",
-        // flexDirection: "column",
+        width: "100vw",
         height: "100vh",
-        backgroundColor: (theme) => theme.palette.background.paper,
         overflow: "hidden",
+        backgroundColor: (theme) => theme.palette.background.paper,
       }}
     >
       <SideBar />
-      <Box sx={{ flex: 1, display: "flex" }}>{children}</Box>
+      <Box
+        sx={{
+          flex: 1,
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
+        {children}
+      </Box>
     </Box>
   );
 }

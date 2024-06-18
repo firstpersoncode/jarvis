@@ -5,6 +5,7 @@ import useSessionStore from "@/store/session";
 import { Send } from "@mui/icons-material";
 import { Box, Button, Stack, TextField, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
+import Knowledges from "./Knowledges";
 
 export default function InputChat() {
   const [inputChat, setInputChat] = useState("");
@@ -53,6 +54,8 @@ export default function InputChat() {
           backgroundColor: (theme) => theme.palette.divider,
         }}
       >
+        <Knowledges />
+
         <Stack sx={{ flexDirection: "row", alignItems: "flex-end", gap: 3 }}>
           <TextField
             disabled={
@@ -64,6 +67,7 @@ export default function InputChat() {
             sx={{
               flex: 1,
               "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+              ml: -1.5
             }}
             value={inputChat}
             label={

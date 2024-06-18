@@ -1,5 +1,6 @@
+import useGlobalStore from "@/store/global";
 import useSessionStore from "@/store/session";
-import { Logout } from "@mui/icons-material";
+import { DarkMode, LightMode, Logout } from "@mui/icons-material";
 import {
   IconButton,
   Tooltip,
@@ -15,6 +16,7 @@ import { useMemo, useState } from "react";
 export default function Account() {
   const [anchorElUser, setAnchorElUser] = useState(null);
   const { user, logout } = useSessionStore();
+  const { theme, toggleTheme } = useGlobalStore();
 
   const profile = useMemo(() => user?.user_metadata, [user?.user_metadata]);
 
@@ -38,6 +40,19 @@ export default function Account() {
         open={Boolean(anchorElUser)}
         onClose={() => setAnchorElUser(null)}
       >
+        <MenuItem onClick={toggleTheme}>
+          <Stack sx={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+            {theme === "dark" ? (
+              <LightMode sx={{ fontSize: "16px" }} />
+            ) : (
+              <DarkMode sx={{ fontSize: "16px" }} />
+            )}
+            <Typography sx={{ fontSize: "12px" }}>
+              {theme === "dark" ? "Light" : "Dark"}
+            </Typography>
+          </Stack>
+        </MenuItem>
+
         <MenuItem onClick={logout}>
           <Stack sx={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
             <Logout sx={{ fontSize: "16px" }} />

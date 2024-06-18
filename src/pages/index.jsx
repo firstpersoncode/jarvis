@@ -32,6 +32,7 @@ export default function Home() {
         flex: 1,
         display: "flex",
         flexDirection: "column",
+        overflow: "hidden"
       }}
     >
       <ChatBox />

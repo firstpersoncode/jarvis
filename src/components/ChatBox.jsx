@@ -9,7 +9,6 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
-import Knowledges from "./Knowledges";
 import Account from "./Account";
 import Message from "./Message";
 import { scrollChatBoxToBottom } from "@/libs/scrollChatBoxToBottom";
@@ -42,7 +41,7 @@ export default function ChatBox() {
           justifyContent: "space-between",
           gap: 2,
           p: 3,
-          pb: 0,
+          pb: 2,
         }}
       >
         <TextField
@@ -76,34 +75,25 @@ export default function ChatBox() {
         {user && <Account />}
       </Stack>
 
-      <Box
-        sx={{
-          px: 3,
-          pb: 2,
-        }}
-      >
-        <Knowledges />
-      </Box>
+      {loading && (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      )}
 
       <Box id="chat-box" sx={{ flex: 1, overflowY: "auto", p: 3 }}>
-        {loading && (
-          <Box
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              pointerEvents: "none",
-            }}
-          >
-            <CircularProgress />
-          </Box>
-        )}
-
         <Stack id="chat-stack" sx={{ justifyContent: "flex-end" }}>
           {messages.map((message, i) => (
             <Box
