@@ -1,33 +1,45 @@
+import { scrollChatBoxToBottom } from "@/libs/scrollChatBoxToBottom";
 import useChatStore from "@/store/chat";
 import useMessageStore from "@/store/message";
 import useSessionStore from "@/store/session";
 import { Send } from "@mui/icons-material";
 import { Box, Button, Stack, TextField, Typography } from "@mui/material";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 export default function InputChat() {
   const [inputChat, setInputChat] = useState("");
   const { user } = useSessionStore();
   const {
+    data: chats,
     loading: loadingChat,
     selected: selectedChatId,
     createData: createChat,
+    setTitle,
   } = useChatStore();
   const { loading: loadingMessage, createData: sendMessage } =
     useMessageStore();
 
+  const selectedChat = useMemo(
+    () => chats.find((c) => c.id === selectedChatId),
+    [chats, selectedChatId]
+  );
+
   const onSubmitInput = async (e) => {
     e.preventDefault();
+
     if (loadingChat || loadingMessage || !user?.id || !inputChat) return;
     try {
       let selectedId = selectedChatId;
       if (!selectedId) selectedId = await createChat(user.id, inputChat);
+      else if (selectedId && !selectedChat.title)
+        await setTitle(user.id, null, inputChat);
+
       await sendMessage(user.id, selectedId, inputChat);
       setInputChat("");
-      const chatBox = document.getElementById("chat-box");
-      const chatStack = document.getElementById("chat-stack");
-      if (chatBox && chatStack) chatBox.scrollTo(0, chatStack.offsetHeight);
-    } catch (err) {}
+      scrollChatBoxToBottom();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
@@ -43,6 +55,9 @@ export default function InputChat() {
       >
         <Stack sx={{ flexDirection: "row", alignItems: "flex-end", gap: 3 }}>
           <TextField
+            disabled={
+              !selectedChat || (selectedChat.knowledges || []).length <= 0
+            }
             multiline
             minRows={2}
             maxRows={10}
@@ -51,10 +66,23 @@ export default function InputChat() {
               "& .MuiOutlinedInput-notchedOutline": { border: "none" },
             }}
             value={inputChat}
-            label="Write Something ..."
+            label={
+              !selectedChat || (selectedChat.knowledges || []).length <= 0
+                ? "Select one or more knowledges before start"
+                : "Write Something ..."
+            }
             onChange={(e) => setInputChat(e.target.value)}
+            InputLabelProps={{ sx: { fontSize: "12px" } }}
           />
           <Button
+            disabled={
+              !user?.id ||
+              !selectedChat ||
+              (selectedChat.knowledges || []).length <= 0 ||
+              loadingChat ||
+              loadingMessage ||
+              !inputChat
+            }
             variant="contained"
             size="large"
             sx={{

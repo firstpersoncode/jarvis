@@ -1,22 +1,38 @@
 import useChatStore from "@/store/chat";
 import useMessageStore from "@/store/message";
 import useSessionStore from "@/store/session";
-import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { format } from "date-fns";
-import { useMemo } from "react";
+import {
+  Box,
+  CircularProgress,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
 import Knowledges from "./Knowledges";
 import Account from "./Account";
 import Message from "./Message";
+import { scrollChatBoxToBottom } from "@/libs/scrollChatBoxToBottom";
 
 export default function ChatBox() {
+  const [chatTitle, setChatTitle] = useState("Untitled");
+
   const { user } = useSessionStore();
-  const { data: chats, selected: selectedChatId } = useChatStore();
-  const { loading, data: messages } = useMessageStore();
+  const { data: chats, selected: selectedChatId, setTitle } = useChatStore();
+  const { loading, fetched, data: messages } = useMessageStore();
 
   const selectedChat = useMemo(
     () => chats.find((c) => c.id === selectedChatId),
     [chats, selectedChatId]
   );
+
+  useEffect(() => {
+    if (fetched) scrollChatBoxToBottom();
+  }, [fetched]);
+
+  useEffect(() => {
+    setChatTitle(selectedChat?.title || "Untitled");
+  }, [selectedChat?.title]);
 
   return (
     <>
@@ -29,14 +45,33 @@ export default function ChatBox() {
           pb: 0,
         }}
       >
-        <Typography
+        <TextField
+          size="small"
           sx={{
-            color: (theme) => theme.palette.text.primary,
-            opacity: selectedChat?.title ? "1" : "0.5",
+            "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+            ml: -1,
+            mb: 1,
+            mt: -1,
+            flex: 0.5,
           }}
-        >
-          {selectedChat?.title ? selectedChat.title : "Untitled"}
-        </Typography>
+          InputProps={{
+            sx: {
+              color: (theme) => theme.palette.text.primary,
+              opacity: chatTitle !== "Untitled" ? "1" : "0.5",
+              resize: "horizontal",
+            },
+          }}
+          value={chatTitle}
+          onFocus={() => {
+            chatTitle === "Untitled" && setChatTitle("");
+          }}
+          onBlur={() => {
+            if (!chatTitle) setChatTitle(selectedChat?.title || "Untitled");
+            else if (chatTitle !== selectedChat?.title && user?.id)
+              setTitle(user.id, chatTitle);
+          }}
+          onChange={(e) => setChatTitle(e.target.value)}
+        />
 
         {user && <Account />}
       </Stack>
@@ -68,6 +103,7 @@ export default function ChatBox() {
             <CircularProgress />
           </Box>
         )}
+
         <Stack id="chat-stack" sx={{ justifyContent: "flex-end" }}>
           {messages.map((message, i) => (
             <Box

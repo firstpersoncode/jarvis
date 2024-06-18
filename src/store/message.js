@@ -10,7 +10,7 @@ export const useMessageStore = create((set, get) => ({
   getData: async (chatId) => {
     if (!chatId) return set({ data: [] });
     try {
-      set({ loading: true, error: null });
+      set({ fetched: false, loading: true, error: null });
       const { data, error } = await supabaseClient
         .from("messages")
         .select()

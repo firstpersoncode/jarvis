@@ -46,7 +46,6 @@ export default function Uploader() {
         sx={{
           p: 3,
           width: "250px",
-          borderLeft: (theme) => `1px solid ${theme.palette.divider}`,
         }}
       >
         <Typography sx={{ fontSize: "12px", mb: 3, textAlign: "center" }}>

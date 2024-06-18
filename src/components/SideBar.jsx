@@ -45,7 +45,6 @@ export default function SideBar() {
           sx={{
             color: (theme) => theme.palette.text.primary,
             textAlign: "left",
-            fontSize: "18px",
           }}
         >
           Jarvis 1.0
@@ -75,48 +74,50 @@ export default function SideBar() {
       )}
       {loading && <LinearProgress />}
       <Box sx={{ px: 3, flex: 1, overflowY: "auto" }}>
-        {chats.map((c) => (
-          <Button
-            fullWidth
-            sx={{
-              textTransform: "none",
-              justifyContent: "flex-start",
-              py: 1,
-              ml: -0.5,
-            }}
-            key={c.id}
-            onClick={() => setSelected(c.id)}
-            startIcon={
-              selectedChatId === c.id ? (
-                <Circle sx={{ width: "10px", height: "10px" }} />
-              ) : undefined
-            }
-          >
-            <Typography
+        {user &&
+          chats.map((c) => (
+            <Button
+              fullWidth
               sx={{
-                color: (theme) =>
-                  selectedChatId === c.id
-                    ? theme.palette.primary.main
-                    : theme.palette.text.primary,
-                textAlign: "left",
-                overflow: "hidden",
                 textTransform: "none",
-                whiteSpace: "nowrap",
-                wordBreak: "unset",
-                textOverflow: "ellipsis",
-                fontSize: "12px",
+                justifyContent: "flex-start",
+                py: 1,
+                ml: -0.5,
               }}
+              key={c.id}
+              onClick={() => setSelected(c.id)}
+              startIcon={
+                selectedChatId === c.id ? (
+                  <Circle sx={{ width: "10px", height: "10px" }} />
+                ) : undefined
+              }
             >
-              {c.title}
-            </Typography>
-          </Button>
-        ))}
+              <Typography
+                sx={{
+                  color: (theme) =>
+                    selectedChatId === c.id
+                      ? theme.palette.primary.main
+                      : theme.palette.text.primary,
+                  textAlign: "left",
+                  overflow: "hidden",
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                  wordBreak: "unset",
+                  textOverflow: "ellipsis",
+                  fontSize: "12px",
+                  opacity: c.title ? 1 : 0.5,
+                }}
+              >
+                {c.title || "Untitled"}
+              </Typography>
+            </Button>
+          ))}
       </Box>
 
       <Box sx={{ p: 3 }}>
         <Typography
           sx={{
-            fontSize: "12px",
+            fontSize: "10px",
             color: (theme) => theme.palette.text.primary,
             opacity: "0.5",
           }}
