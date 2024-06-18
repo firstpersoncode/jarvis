@@ -6,6 +6,7 @@ import { Send } from "@mui/icons-material";
 import { Box, Button, Stack, TextField, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
 import Knowledges from "./Knowledges";
+import useKnowledgeStore from "@/store/knowledge";
 
 export default function InputChat() {
   const [inputChat, setInputChat] = useState("");
@@ -19,6 +20,7 @@ export default function InputChat() {
   } = useChatStore();
   const { loading: loadingMessage, createData: sendMessage } =
     useMessageStore();
+  const { getResponse } = useKnowledgeStore();
 
   const selectedChat = useMemo(
     () => chats.find((c) => c.id === selectedChatId),
@@ -29,14 +31,20 @@ export default function InputChat() {
     e.preventDefault();
 
     if (loadingChat || loadingMessage || !user?.id || !inputChat) return;
+    const inquiry = inputChat;
     try {
       let selectedId = selectedChatId;
-      if (!selectedId) selectedId = await createChat(user.id, inputChat);
+      if (!selectedId) selectedId = await createChat(user.id, inquiry);
       else if (selectedId && !selectedChat.title)
-        await setTitle(user.id, null, inputChat);
+        await setTitle(user.id, null, inquiry);
 
-      await sendMessage(user.id, selectedId, inputChat);
+      await sendMessage(user.id, selectedId, inquiry);
       setInputChat("");
+
+      const answer = await getResponse(inquiry, selectedChat.knowledges || []);
+      if (answer)
+        await sendMessage(null, selectedId, answer);
+
       scrollChatBoxToBottom();
     } catch (err) {
       console.error(err);
@@ -67,7 +75,7 @@ export default function InputChat() {
             sx={{
               flex: 1,
               "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-              ml: -1.5
+              ml: -1.5,
             }}
             value={inputChat}
             label={

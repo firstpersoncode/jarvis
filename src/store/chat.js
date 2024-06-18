@@ -1,5 +1,5 @@
+import { llm } from "@/libs/openAI";
 import supabaseClient from "@/libs/supabaseClient";
-import OpenAI from "openai";
 import { create } from "zustand";
 
 export const useChatStore = create((set, get) => ({
@@ -32,25 +32,23 @@ export const useChatStore = create((set, get) => ({
       let title = "";
 
       if (inputChat.length > 20) {
-        const openai = new OpenAI({
-          dangerouslyAllowBrowser: true,
-          apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY,
-        });
-
-        const response = await openai.chat.completions.create({
-          model: "gpt-3.5-turbo",
-          messages: [
-            {
-              role: "user",
-              content: `Provide a title from this text: ${inputChat}`,
-            },
-            {
-              role: "user",
-              content: "Title should no more than 20 characters long.",
-            },
-          ],
-          max_tokens: 50,
-        });
+        const response = await llm.completionWithRetry(
+          {
+            model: "gpt-3.5-turbo",
+            messages: [
+              {
+                role: "user",
+                content: `Provide a title from this text: ${inputChat}`,
+              },
+              {
+                role: "user",
+                content: "Title should no more than 20 characters long.",
+              },
+            ],
+            max_tokens: 50,
+          },
+          { maxRetries: 0 }
+        );
 
         title = response?.choices?.[0]?.message?.content?.trim();
       } else title = inputChat;
@@ -83,25 +81,23 @@ export const useChatStore = create((set, get) => ({
       const selectedChatId = get().selected;
       if (selectedChatId) {
         if (!title) {
-          const openai = new OpenAI({
-            dangerouslyAllowBrowser: true,
-            apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY,
-          });
-
-          const response = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
-            messages: [
-              {
-                role: "user",
-                content: `Provide a title from this text: ${inputChat}`,
-              },
-              {
-                role: "user",
-                content: "Title should no more than 20 characters long.",
-              },
-            ],
-            max_tokens: 50,
-          });
+          const response = await llm.completionWithRetry(
+            {
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "user",
+                  content: `Provide a title from this text: ${inputChat}`,
+                },
+                {
+                  role: "user",
+                  content: "Title should no more than 20 characters long.",
+                },
+              ],
+              max_tokens: 50,
+            },
+            { maxRetries: 0 }
+          );
 
           title = response?.choices?.[0]?.message?.content?.trim();
         }

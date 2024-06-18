@@ -7,6 +7,7 @@ export default function Session() {
   return (
     <Box
       sx={{
+        flex: 1,
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
